@@ -1,0 +1,260 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: "Noto Sans SC", system-ui, sans-serif;
+
+  --ease-out-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-smooth: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+:root {
+  /* 星空紫蓝品牌色（取自 Logo） */
+  --alpha-indigo: #5b5bd6;
+  --alpha-violet: #8b7ff5;
+  --alpha-violet-soft: #efeefe;
+  --alpha-deep: #1a1733;
+  --alpha-deep-2: #241f44;
+  --alpha-info: #5b8bff;
+  --alpha-success: #22c79b;
+  --alpha-warn: #f5a623;
+  --alpha-danger: #f25d7a;
+  /* 游戏稀有度色 */
+  --rar-common: #8a93b8;
+  --rar-rare: #5b8bff;
+  --rar-epic: #8b7ff5;
+  --rar-legendary: #f5a623;
+
+  --primary: #6a5cf0;
+  --primary-foreground: #ffffff;
+
+  --radius: 0.85rem;
+  --background: oklch(0.985 0.004 290);
+  --foreground: oklch(0.24 0.02 285);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.02 285);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.02 285);
+  --secondary: oklch(0.965 0.008 290);
+  --secondary-foreground: oklch(0.35 0.02 285);
+  --muted: oklch(0.965 0.008 290);
+  --muted-foreground: oklch(0.55 0.02 285);
+  --accent: oklch(0.96 0.012 290);
+  --accent-foreground: oklch(0.24 0.02 285);
+  --destructive: oklch(0.62 0.2 15);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.92 0.008 290);
+  --input: oklch(0.92 0.008 290);
+  --ring: #6a5cf0;
+  --chart-1: #6a5cf0;
+  --chart-2: #5b8bff;
+  --chart-3: #22c79b;
+  --chart-4: #f5a623;
+  --chart-5: #8b7ff5;
+
+  /* 深空侧栏 */
+  --sidebar: #161329;
+  --sidebar-foreground: oklch(0.8 0.02 290);
+  --sidebar-primary: #6a5cf0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #241f44;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #6a5cf0;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "tnum" on;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [type="button"]:not(:disabled),
+  [type="submit"]:not(:disabled),
+  [type="reset"]:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    @apply cursor-pointer;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .container {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .flex {
+    min-height: 0;
+    min-width: 0;
+  }
+  @media (min-width: 640px) {
+    .container { padding-left: 1.5rem; padding-right: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .container { padding-left: 2rem; padding-right: 2rem; max-width: 1280px; }
+  }
+
+  /* 品牌渐变 */
+  .alpha-gradient {
+    background-image: linear-gradient(135deg, #5b5bd6 0%, #8b7ff5 100%);
+  }
+  .alpha-gradient-text {
+    background-image: linear-gradient(135deg, #5b5bd6 0%, #8b7ff5 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* 卡片入场 */
+  .anim-rise { animation: rise 0.5s var(--ease-out-snappy) both; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  /* 集卡/解锁弹入 */
+  .anim-pop { animation: pop 0.45s var(--ease-out-snappy) both; }
+  @keyframes pop {
+    0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+    60% { transform: scale(1.02) translateY(0); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .press { transition: transform 0.16s var(--ease-out-snappy); }
+  .press:active { transform: scale(0.97); }
+
+  /* AI 思考点 */
+  .dot-pulse span {
+    display: inline-block; width: 5px; height: 5px; border-radius: 9999px;
+    background: var(--alpha-violet); margin: 0 1.5px;
+    animation: dotPulse 1.2s infinite ease-in-out;
+  }
+  .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+  .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dotPulse {
+    0%, 60%, 100% { opacity: 0.25; transform: scale(0.8); }
+    30% { opacity: 1; transform: scale(1); }
+  }
+
+  .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: rgba(106,92,240,0.25); border-radius: 9999px; }
+
+  /* ===== 游戏卡牌 ===== */
+  .game-card {
+    position: relative;
+    border-radius: 16px;
+    background: #fff;
+    transition: transform 0.25s var(--ease-out-snappy), box-shadow 0.25s var(--ease-out-snappy);
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .game-card::before {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: 16px;
+    padding: 2px;
+    background: var(--rar-grad, linear-gradient(135deg, #8b7ff5, #5b8bff));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+  .game-card:hover {
+    transform: translateY(-6px) rotateX(3deg);
+    box-shadow: 0 18px 40px -12px var(--rar-glow, rgba(139,127,245,0.5));
+  }
+  /* 顶部光带 */
+  .game-card-sheen::after {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 38%;
+    border-radius: 16px 16px 40% 40%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.5), transparent);
+    pointer-events: none;
+  }
+  /* 稀有度 */
+  .rar-legendary { --rar-grad: linear-gradient(135deg, #f5a623, #ffd66b, #f5a623); --rar-glow: rgba(245,166,35,0.45); }
+  .rar-epic { --rar-grad: linear-gradient(135deg, #8b7ff5, #5b5bd6); --rar-glow: rgba(139,127,245,0.5); }
+  .rar-rare { --rar-grad: linear-gradient(135deg, #5b8bff, #6a5cf0); --rar-glow: rgba(91,139,255,0.45); }
+  .rar-common { --rar-grad: linear-gradient(135deg, #b9c0db, #8a93b8); --rar-glow: rgba(138,147,184,0.35); }
+  .rar-locked { --rar-grad: linear-gradient(135deg, #f25d7a, #c94d68); --rar-glow: rgba(242,93,122,0.4); }
+
+  /* 数值条（游戏属性条） */
+  .stat-track {
+    height: 7px; border-radius: 9999px;
+    background: linear-gradient(90deg, rgba(106,92,240,0.12), rgba(106,92,240,0.06));
+    overflow: hidden;
+  }
+  .stat-fill {
+    height: 100%; border-radius: 9999px;
+    background: linear-gradient(90deg, #5b5bd6, #8b7ff5);
+    box-shadow: 0 0 8px rgba(139,127,245,0.6);
+  }
+
+  /* 闪光扫过 */
+  .shimmer { position: relative; overflow: hidden; }
+  .shimmer::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+    transform: translateX(-120%);
+  }
+  .game-card:hover .shimmer::after { animation: shimmer 0.9s var(--ease-out-snappy); }
+  @keyframes shimmer { to { transform: translateX(120%); } }
+
+  /* 星光闪烁 */
+  .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.35; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+}
