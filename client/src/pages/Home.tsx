@@ -298,7 +298,7 @@ export default function Home() {
         {!workspaceStarted ? (
           /* ===== 极简首页：对话场 + 角色看板 ===== */
           <div className="flex-1 overflow-y-auto scroll-thin px-6 pt-16 pb-10">
-            <div className="w-full max-w-3xl mx-auto">
+            <div className="w-full max-w-5xl mx-auto">
               {/* 问候 */}
               <div className="text-center mb-6">
                 <div className="inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1 text-[12px] text-muted-foreground mb-4 shadow-sm">
@@ -316,6 +316,8 @@ Alpha，与你一起创造火花 · {scene} · {roleName}
               {/* 角色数据看板暂时隐藏：这里先保持对话工作台，不展示全量数据盘面。 */}
               {/* <RoleDashboard /> */}
 
+              <OpportunityPushCards onSelect={(prompt) => ask(prompt, "long")} />
+
               <Composer
                 input={input}
                 setInput={setInput}
@@ -330,10 +332,9 @@ Alpha，与你一起创造火花 · {scene} · {roleName}
                 onRemoveAsset={(assetId) => setSelectedAssets((prev) => prev.filter((asset) => asset.id !== assetId))}
                 prompts={prompts.map((p) => p.text)}
                 autoFocus
-                rows={2}
+                rows={3}
                 placeholder="例如：今天我负责的类目里，最该做的延保机会是哪个？"
               />
-              <OpportunityPushCards onSelect={(prompt) => ask(prompt, "long")} />
             </div>
           </div>
         ) : (

@@ -238,13 +238,6 @@ export default function Assets() {
                 <Metric label="渗透率" value={p.penetration} />
               </div>
 
-              <div className="mt-3 rounded-lg border bg-[#fbfbfc] p-3 text-[12px] text-muted-foreground">
-                {p.status === "草稿/待提交" && "落库选项：更新当前草稿（ID 不变） / 另存为新草稿 / 仅讨论。写入前必须确认。"}
-                {p.status === "审核中" && "当前版本锁定，只能解释、追踪进度，或另存为新草稿。"}
-                {p.status === "已驳回" && "保留驳回留痕，重新优化会自动带入驳回意见并另存新草稿。"}
-                {p.status === "已上线" && "线上原品不可直接修改；问问 Alpha 后可另存为带 source 血缘的改版草稿。"}
-              </div>
-
               <div className="mt-3 flex flex-wrap gap-2" onClick={(event) => event.stopPropagation()}>
                 <ProductActions
                   product={p}
