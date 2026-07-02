@@ -3,6 +3,13 @@ import { createContext, useContext, useState, useCallback, ReactNode } from "rea
 // 对话产物类型 —— 洞察/候选产品/诊断/建品/团队资产 在会话内渐进展开
 export type ArtifactType = "insight" | "shelf" | "diagnostic" | "optimization" | "build" | "ecosystem" | null;
 export type ThinkMode = "short" | "long";
+export type ChainStep =
+  | string
+  | {
+      stage: string;
+      conclusion: string;
+      evidence: string[];
+    };
 
 type PlanCard = {
   goal: string;
@@ -19,7 +26,7 @@ export type Turn = {
   user: string;
   kind: "answer" | "planning";
   mode: ThinkMode;
-  steps: string[]; // AI 执行步骤（过程透明）
+  steps: ChainStep[]; // 右侧过程归档：结论槽 + 依据槽
   reply: string;
   artifact: ArtifactType;
   done: boolean;
@@ -40,8 +47,87 @@ type ConvCtx = {
 
 const Ctx = createContext<ConvCtx | null>(null);
 
+const INSIGHT_CHAIN: ChainStep[] = [
+  {
+    stage: "1 立题",
+    conclusion: "锁定查 4 维度：商品/用户/场景/市场",
+    evidence: ["本体覆盖清单：商品基础属性、用户评价、使用场景、延保市场渗透。"],
+  },
+  {
+    stage: "2 挖商品与故障",
+    conclusion: "马达/控制板故障占整机均价 30%+，厂家常以过载拒赔",
+    evidence: ["评价聚类：异响、断电、屏幕失灵、跑带偏移为高频反馈。", "售后原因分布：马达/控制板维修成本占整机均价 30%+。"],
+  },
+  {
+    stage: "3 挖市场与渗透",
+    conclusion: "跑步机主品月 GMV 4.67 亿，延保渗透率仅 2.1%",
+    evidence: ["大盘 GMV：跑步机主品月 GMV 4.67 亿。", "渗透率对比：该类目延保渗透率 2.1%，低于同客单运动器械。"],
+  },
+  {
+    stage: "4 挖用户与价位",
+    conclusion: "主力价位 2000-4000 元，高端智能化与轻量折叠两极分化",
+    evidence: ["价位段分布：2000-4000 元为主力成交带。", "购买倾向：高端智能化 + 轻量折叠两类需求并行。"],
+  },
+  {
+    stage: "5 收口",
+    conclusion: "优先机会是核心部件延保，关键风险是马达/控制板高维修成本",
+    evidence: ["覆盖度自检：商品、用户、场景、市场四维均有可用依据。", "够实校验：GMV、渗透率、故障成本三类指标能支撑进入产品设计。"],
+  },
+];
+
+const DESIGN_CHAIN: ChainStep[] = [
+  {
+    stage: "1 定输入",
+    conclusion: "承接洞察：保马达/控制板，面向 2000-4000 元主力用户",
+    evidence: ["洞察结论指针：跑步机核心痛点是马达/控制板故障，主力价位 2000-4000 元。"],
+  },
+  {
+    stage: "2 定保障配置",
+    conclusion: "核心部件保 / 维修履约 / 服务上限=主品实付金额",
+    evidence: ["历史同类配置参考：核心部件延保通常采用维修履约。", "服务上限参考：主品实付金额可作为责任封顶口径。"],
+  },
+  {
+    stage: "3 铺候选",
+    conclusion: "生成 A/B/C 三个方向：核心部件2年延保 / 大屏意外碎屏保 / 全机保",
+    evidence: ["三方向差异：A 覆盖高维修成本核心部件，B 覆盖高端机型大屏，C 扩展为全机责任。"],
+  },
+  {
+    stage: "4 定价+核保初筛",
+    conclusion: "A ¥79.5、B ¥39；A/B 通过，C 因套利风险未过",
+    evidence: ["定价测算：A 建议单价 ¥79.5，B 建议单价 ¥39。", "红线检查：保险期 <= 主品使用寿命；C 全机保责任过宽，存在套利风险。"],
+  },
+  {
+    stage: "5 Evaluator 选优",
+    conclusion: "3 套中 2 套通过三闸，C 因够好未达阈值淘汰",
+    evidence: ["够全/够实/够好评分：A、B 通过；C 够好未达阈值。", "淘汰原因：全机保责任过宽且与原厂质保边界重叠。"],
+  },
+];
+
+const DIAGNOSTIC_CHAIN: ChainStep[] = [
+  {
+    stage: "1 定位负向",
+    conclusion: "赔付率近 4 周从 58% 飙到 86%（+28pt）",
+    evidence: ["指标时序：投影仪光机保近 4 周赔付率 58%→86%。", "同环比：异常抬升 +28pt，超过风险警戒线。"],
+  },
+  {
+    stage: "2 分维下钻",
+    conclusion: "京东自营商详贡献 62%，投影仪1年光机保贡献 78%，2000-4000 元中端机贡献 55%",
+    evidence: ["渠道贡献：京东自营商详 62%。", "产品贡献：投影仪1年光机保 78%。", "价位段贡献：2000-4000 元中端机 55%。", "时间窗口：近 4 周。"],
+  },
+  {
+    stage: "3 关联履约批次",
+    conclusion: "2000-4000 元中端机某批次光机故障集中爆发，叠加 618 集中报修",
+    evidence: ["售后履约：光机故障集中在某批次中端机。", "批次信息：618 后集中报修，延保责任未随主品质量风险同步收窄。"],
+  },
+  {
+    stage: "4 收口",
+    conclusion: "风险是批次质量 + 责任错配，优化方向是批次级限责 + 费率改版",
+    evidence: ["根因链闭合：负向指标、下钻维度、履约批次三段证据一致。", "建议观察：改版后继续观察赔付率是否从 86% 回落。"],
+  },
+];
+
 // 意图 → 脚本
-function plan(text: string, mode: ThinkMode = "short"): { steps: string[]; reply: string; artifact: ArtifactType } {
+function plan(text: string, mode: ThinkMode = "short"): { steps: ChainStep[]; reply: string; artifact: ArtifactType } {
   const t = text.toLowerCase();
   if (t.includes("优化方案") || t.includes("老品优化") || t.includes("改版方案")) {
     return {
@@ -76,33 +162,15 @@ function plan(text: string, mode: ThinkMode = "short"): { steps: string[]; reply
   }
   if (t.includes("赔付") || t.includes("归因") || t.includes("投影") || t.includes("诊断") || t.includes("为什么")) {
     return {
-      steps: mode === "short" ? [
-        "定位负向指标",
-        "输出归因判断与建议动作",
-      ] : [
-        "定位负向指标与异常时间段",
-        "按渠道、产品、价格段、时间做多级下钻",
-        "关联售后履约与批次信息",
-        "整理综合判断、关键表现、风险提示与建议动作",
-      ],
+      steps: DIAGNOSTIC_CHAIN,
       reply: "投影仪近 4 周赔付率从 58% 飙到 86%。根因是 2000-4000 元中端机某批次光机故障集中爆发，叠加 618 后集中报修，当前延保责任没有随主品质量风险同步收窄。建议先做批次级限责与费率改版，再观察赔付回落。是否基于当前诊断输出【投影仪光机保】优化方案？",
       artifact: "diagnostic",
     };
   }
   if (t.includes("设计") || t.includes("方案") || t.includes("核保") || t.includes("货架") || t.includes("责任")) {
     return {
-      steps: mode === "short" ? [
-        "读取当前商机约束",
-        "生成候选方案摘要",
-        "做核保初筛判断",
-      ] : [
-        "分析商品属性与故障特征",
-        "分析目标用户画像与购买倾向",
-        "分析流量与转化缺口",
-        "扫描历史同类资产去重并标注差异化",
-        "生成候选方案并做核保/定价初筛",
-      ],
-      reply: "已产出 3 套候选方案并完成核保初筛，其中 2 套通过。下方只展示通过方案；未通过方向已在右侧思路中说明排除原因。满意后可创建产品草稿，草稿会生成唯一产品 ID。",
+      steps: DESIGN_CHAIN,
+      reply: "已产出 3 套候选并完成核保初筛，2 套通过；未通过方向已在右侧思路“把关”阶段说明排除原因。",
       artifact: "shelf",
     };
   }
@@ -119,17 +187,8 @@ function plan(text: string, mode: ThinkMode = "short"): { steps: string[]; reply
   }
   // 默认：商机洞察
   return {
-    steps: mode === "short" ? [
-      "识别类目机会",
-      "输出优先机会与下一步建议",
-    ] : [
-      "解析意图：商机洞察 · 运动户外/健身训练/跑步机",
-      "分析商品属性与故障特征",
-      "分析目标用户画像与购买倾向",
-      "分析流量与转化缺口",
-      "整理优先机会、关键风险与建议下一步",
-    ],
-    reply: "跑步机主品月 GMV 4.67 亿，但延保渗透仅 2.1%，是明显增量缺口。核心痛点是马达/控制板故障（占整机均价 30%+，厂家常以过载拒保）。建议优先做「核心部件延保」。是否基于当前商机洞察输出产品方案？",
+    steps: INSIGHT_CHAIN,
+    reply: "跑步机主品月 GMV 4.67 亿，但延保渗透仅 2.1%，是明显增量缺口。核心痛点是马达/控制板故障。建议优先做「核心部件延保」。是否基于当前商机洞察输出产品方案？",
     artifact: "insight",
   };
 }
@@ -180,13 +239,9 @@ function createPlan(text: string, version = 1, adjustment?: string): PlanCard {
   return {
     goal: isDesign ? "基于当前商机生成候选延保产品方案并做核保初筛。" : "识别订阅类目中最值得优先推进的延保商机。",
     duration: version > 1 ? "约 4-6 分钟" : "约 6 分钟",
-    tasks: [
-      "分析商品属性与故障特征",
-      "分析目标用户画像与购买倾向",
-      "分析流量与转化缺口",
-      "扫描历史同类资产去重",
-      isDesign ? "生成候选方案并做核保/定价初筛" : "整理优先机会与建议下一步",
-    ],
+    tasks: isDesign
+      ? ["承接洞察输入", "配置保障期限/次数/上限", "铺开 A/B/C 三个候选方向", "完成定价与核保初筛", "按三闸选优并淘汰不通过方向"]
+      : ["锁定商品/用户/场景/市场四维", "挖商品故障与售后痛点", "挖市场规模与渗透缺口", "挖用户价位段与购买倾向", "收口优先机会与关键风险"],
     output: isDesign ? "3 套候选产品方案 + 共用思路说明" : "优先机会 + 值得做原因 + 关键风险 + 下一步建议",
     version,
     adjustment,

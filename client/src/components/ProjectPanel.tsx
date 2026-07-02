@@ -1,6 +1,7 @@
 import { ArrowLeft, BookOpen, Check, ChevronDown, Database, PanelRightClose, ShieldCheck, Sparkles } from "lucide-react";
 import type { AssetItem } from "@/pages/Home";
 import { toAlphaProductId } from "@/lib/productDraftStore";
+import type { ChainStep } from "@/contexts/ConversationContext";
 
 type PanelTab = "chain" | "assets";
 export type ProductDetail = {
@@ -36,7 +37,7 @@ export default function ProjectPanel({
   onBackFromDetail,
 }: {
   onClose: () => void;
-  steps: string[];
+  steps: ChainStep[];
   activeTab: PanelTab;
   onTabChange: (tab: PanelTab) => void;
   assets: AssetItem[];
@@ -104,12 +105,7 @@ export default function ProjectPanel({
           <div className="space-y-2.5">
             {steps.length > 0 ? (
               steps.map((step, index) => (
-                <div key={`${step}-${index}`} className="rounded-xl border border-[#ece9f7] bg-white p-3">
-                  <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#6a5cf0]">
-                    <Check className="h-3.5 w-3.5" /> 阶段 {index + 1}
-                  </div>
-                  <p className="text-[12px] leading-relaxed text-foreground/75">{step}</p>
-                </div>
+                <ChainStepCard key={`${typeof step === "string" ? step : step.stage}-${index}`} step={step} index={index} />
               ))
             ) : (
               <EmptyState text="发送问题后，Alpha 会在这里展示阶段过程。" />
@@ -123,6 +119,41 @@ export default function ProjectPanel({
         )}
       </div>
     </aside>
+  );
+}
+
+function ChainStepCard({ step, index }: { step: ChainStep; index: number }) {
+  if (typeof step === "string") {
+    return (
+      <div className="rounded-xl border border-[#ece9f7] bg-white p-3">
+        <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#6a5cf0]">
+          <Check className="h-3.5 w-3.5" /> 阶段 {index + 1}
+        </div>
+        <p className="text-[12px] leading-relaxed text-foreground/75">{step}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-[#ece9f7] bg-white p-3">
+      <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#6a5cf0]">
+        <Check className="h-3.5 w-3.5" /> {step.stage}
+      </div>
+      <p className="text-[12px] leading-relaxed text-foreground/80">{step.conclusion}</p>
+      <details className="group mt-2 rounded-lg bg-[#f8f7ff] px-2.5 py-2">
+        <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] font-medium text-[#6a5cf0]">
+          查看依据
+          <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
+        </summary>
+        <ul className="mt-2 space-y-1.5">
+          {step.evidence.map((item) => (
+            <li key={item} className="text-[11.5px] leading-relaxed text-foreground/65">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
   );
 }
 

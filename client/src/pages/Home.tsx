@@ -16,7 +16,7 @@ import ChatSidebar from "@/components/ChatSidebar";
 import TopBar from "@/components/TopBar";
 import ProjectPanel from "@/components/ProjectPanel";
 import ProductDetailDrawer from "@/components/ProductDetailDrawer";
-import { ThinkMode, useConversation } from "@/contexts/ConversationContext";
+import { ThinkMode, useConversation, type ChainStep } from "@/contexts/ConversationContext";
 import { useScene } from "@/contexts/SceneContext";
 import { useRole } from "@/contexts/RoleContext";
 import { CURRENT_USER, ROLE_PROMPTS, ROLES } from "@/lib/mockData";
@@ -127,6 +127,10 @@ const OPPORTUNITY_CARDS = [
     prompt: "基于扫地机主刷和滚轮易损件保养机会，生成 3 套保养类保障方案并核保",
   },
 ];
+
+function chainStepLabel(step: ChainStep) {
+  return typeof step === "string" ? step : `${step.stage}：${step.conclusion}`;
+}
 
 export default function Home() {
   const { turns, ask, confirmPlan, regeneratePlan, rejectPlan, reset, started } = useConversation();
@@ -404,7 +408,7 @@ Alpha，与你一起创造火花 · {scene} · {roleName}
                             onRegenerate={() => regeneratePlan(t.id)}
                             onReject={() => rejectPlan(t.id)}
                           />
-                        ) : (
+                        ) : !t.done ? (
                           <div className="rounded-xl border bg-white p-3">
                             <div className="text-[11px] font-semibold text-[#2e5bff] mb-2 flex items-center gap-1">
                               <Sparkles className="h-3 w-3" /> Alpha 执行过程（透明可查）
@@ -413,13 +417,17 @@ Alpha，与你一起创造火花 · {scene} · {roleName}
                               {t.steps.slice(0, t.stepShown).map((s, si) => (
                                 <div key={si} className="flex items-start gap-1.5 text-[12px] text-foreground/70 anim-rise">
                                   <Check className="h-3.5 w-3.5 text-emerald-500 mt-0.5 shrink-0" />
-                                  <span>{s}</span>
+                                  <span>{chainStepLabel(s)}</span>
                                 </div>
                               ))}
                               {!t.done && (
                                 <div className="dot-pulse pt-1"><span /><span /><span /></div>
                               )}
                             </div>
+                          </div>
+                        ) : (
+                          <div className="anim-rise rounded-xl border border-[#ece9f7] bg-[#fafbff] px-3 py-2 text-[12px] text-muted-foreground">
+                            Alpha 已完成归档，完整阶段过程见右侧思维链。
                           </div>
                         )}
                         {/* 回答 + 产物 */}

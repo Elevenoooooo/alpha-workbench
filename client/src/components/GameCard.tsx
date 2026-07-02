@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   Clock,
   Tag,
-  Wrench,
   ShieldCheck,
   ShieldAlert,
   Check,
@@ -70,7 +69,7 @@ export function GameCard({ p, compact, onViewDetail }: { p: Product; compact?: b
       <div className="mb-3 flex flex-wrap gap-1.5">
         <Tagx icon={Clock} text={p.period} />
         <Tagx icon={Tag} text={p.valueCategory} />
-        <Tagx icon={Wrench} text={p.fulfillment} />
+        <Tagx icon={Tag} text={`适用 ${p.priceRange}`} />
       </div>
 
       <div className="mb-3">

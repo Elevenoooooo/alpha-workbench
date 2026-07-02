@@ -46,7 +46,7 @@ export function InsightArtifact() {
                 {c.items.slice(0, 3).map((it, i) => (
                   <li key={i} className="text-[12px] leading-relaxed text-foreground/75">
                     <span className="text-[#6a5cf0] font-bold mr-0.5">{i + 1}.</span>
-                    {it.text.length > 48 ? it.text.slice(0, 48) + "…" : it.text}
+                    {it.text}
                     <EvidencePill source={it.ref} index={i + 1} />
                   </li>
                 ))}
@@ -65,7 +65,7 @@ export function ShelfArtifact({ onViewProductDetail }: { onViewProductDetail?: (
   return (
     <ArtifactShell title={`候选产品方案 · ${SHELF.passed} 套通过核保初筛`} badge="共用思维链">
       <p className="mb-3 text-[12px] leading-relaxed text-muted-foreground">
-        已产出 3 套候选方案并完成核保初筛。下方只展示通过方案；未通过方向已放入右侧思路中的“把关”阶段。
+        已产出 3 套候选并完成核保初筛，2 套通过。下方只展示通过方案；未通过方向已放入右侧思路中的“把关”阶段。
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
         {passedProducts.map((p) => (
@@ -100,6 +100,9 @@ export function DiagnosticArtifact() {
   return (
     <ArtifactShell title={`经营诊断 · ${d.anomaly.metric}`} badge="多级下钻">
       <div className="rounded-lg bg-[#fff7f6] border border-[#fbdcd9] p-3 mb-3">
+        <div className="mb-1 text-[12px] font-semibold text-[#8a3a34]">
+          近 4 周赔付率 58%→86%，异常抬升 +28pt。
+        </div>
         <div className="text-[12px] text-[#8a3a34]">
           当前 <span className="font-bold text-[#6a5cf0] tnum">{Math.round(d.anomaly.current * 100)}%</span> · 基线{" "}
           <span className="tnum">{Math.round(d.anomaly.baseline * 100)}%</span>
